@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections import OrderedDict
 
 from pydocstringformatter._formatting.base import NumpydocSectionFormatter
@@ -55,6 +56,16 @@ class NumpydocNameColonTypeFormatter(NumpydocSectionFormatter):
         "See Also",
     )
 
+    inline_markup_regex = re.compile(
+        # A role, like :func:`name` or :py:meth:`~module.Class.method`
+        r"(?::[\w.+-]+)+:`[^`]*`"
+        # or an inline literal, like ``key: value``
+        r"|``.*?``"
+        # or interpreted text or a hyperlink, like `int <https://...>`_
+        r"|`[^`]*`_{0,2}"
+    )
+    """Pattern to match inline markup, whose colons are not separators."""
+
     def treat_sections(
         self, sections: OrderedDict[str, list[str]]
     ) -> OrderedDict[str, list[str]]:
@@ -64,6 +75,9 @@ class NumpydocNameColonTypeFormatter(NumpydocSectionFormatter):
                 # Any section that gets here has a line of hyphens
                 initial_indent = section_lines[1].index("-")
                 for index, line in enumerate(section_lines):
+                    masked_line = self.inline_markup_regex.sub(
+                        lambda match: " " * len(match[0]), line
+                    )
                     if (
                         # There is content on this line (at least the initial indent)
                         len(line) > initial_indent
@@ -75,10 +89,12 @@ class NumpydocNameColonTypeFormatter(NumpydocSectionFormatter):
                         # and there is a colon to separate the name
                         # from the type (functions returning only one
                         # thing don't put a name in their "Returns"
-                        # section)
-                        and ":" in line
+                        # section) outside of inline markup
+                        and (colon := masked_line.find(":")) != -1
+                        # and there is a name before the colon
+                        and line[:colon].strip()
                     ):
-                        line_name, line_type = line.split(":", 1)
+                        line_name, line_type = line[:colon], line[colon + 1 :]
                         if line_type:
                             # Avoid adding trailing whitespace
                             # Colon ending first line is suggested for long
