@@ -5,7 +5,7 @@ def b(self):
     """"a.m." or "p.m."."""
 
 def c(self):
-    """"""a.m.""" or "p.m."."""
+    '"""a.m.""" or "p.m.".'
 
 def d(self):
-    """"""a.m.""" or "p.m."."""
+    '''"""a.m.""" or "p.m.".'''
