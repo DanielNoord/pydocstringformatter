@@ -17,5 +17,15 @@ def is_docstring(
         )
         and tokeninfo.line.strip().startswith(("'", '"'))
     ):
-        return True
+        return _ends_statement(tokeninfo)
     return False
+
+
+def _ends_statement(tokeninfo: tokenize.TokenInfo) -> bool:
+    """Check that only a comment or a semicolon follows the string on its line.
+
+    Otherwise the string starts an expression, like ``"".join(lines)``.
+    """
+    last_line = tokeninfo.line.rstrip("\r\n").rsplit("\n", 1)[-1]
+    rest = last_line[tokeninfo.end[1] :].strip()
+    return not rest or rest.startswith(("#", ";"))
