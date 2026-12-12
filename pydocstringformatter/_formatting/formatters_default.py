@@ -117,26 +117,32 @@ class LineWrapperFormatter(SummaryFormatter):
         return new_summary
 
 
-class ClosingQuotesFormatter(StringFormatter):
+class ClosingQuotesFormatter(StringAndQuotesFormatter):
     """Fix the position of the closing quotes."""
 
     name = "closing-quotes"
 
-    def treat_string(self, tokeninfo: tokenize.TokenInfo, _: int) -> str:
+    def treat_string(
+        self,
+        tokeninfo: tokenize.TokenInfo,
+        indent_length: int,
+        quotes: str,
+        quotes_length: Literal[1, 3],
+    ) -> str:
         """Fix the position of end quotes for multi-line docstrings."""
         new_string = tokeninfo.string
         if "\n" not in new_string:
             # Not a multiline docstring, nothing to do
             return new_string
-        good_end = f"{(tokeninfo.start[1]) * ' '}{(new_string[0]) * 3}"
+        good_end = f"{indent_length * ' '}{quotes}"
         split_string = new_string.split("\n")
 
         # Add new line with only quotes
         if not new_string.endswith("\n" + good_end):
-            new_string = new_string[:-3] + "\n" + good_end
+            new_string = new_string[:-quotes_length] + "\n" + good_end
         # Remove line with only quotes for potential single line string
         elif len(split_string) == 2 and split_string[-1] == good_end:
-            new_string = "\n".join(split_string[:-1]) + tokeninfo.string[0] * 3
+            new_string = "\n".join(split_string[:-1]) + quotes
         return new_string
 
 
@@ -224,4 +230,9 @@ class QuotesTypeFormatter(StringAndQuotesFormatter):
         quotes_length: Literal[1, 3],
     ) -> str:
         """Change all opening and closing quotes if necessary."""
-        return f'"""{tokeninfo.string[quotes_length:-quotes_length]}"""'
+        docstring = tokeninfo.string[quotes_length:-quotes_length]
+        # Triple double quotes inside the docstring, or a double quote at its end,
+        # would end the new string early
+        if '"""' in docstring or docstring.endswith('"'):
+            return tokeninfo.string
+        return f'"""{docstring}"""'
