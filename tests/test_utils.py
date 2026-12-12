@@ -140,6 +140,19 @@ class TestDocstringFinder:
 
         assert docstrings == [((3, 0), (4, 3))]
 
+    def test_string_expressions(self) -> None:
+        """Test that strings that start an expression are not docstrings."""
+        docstrings: list[tuple[tuple[int, int], tuple[int, int]]] = []
+        with open(
+            self.docstring_data / "string_expressions.py", encoding="utf-8"
+        ) as file:
+            tokens = list(tokenize.generate_tokens(file.readline))
+            for index, tokeninfo in enumerate(tokens):
+                if is_docstring(tokeninfo, tokens[index - 1]):
+                    docstrings.append((tokeninfo.start, tokeninfo.end))
+
+        assert docstrings == [((1, 0), (1, 23)), ((7, 4), (7, 20))]
+
 
 def test_encoding_of_console_messages(
     capsys: pytest.CaptureFixture[str], test_file: str
