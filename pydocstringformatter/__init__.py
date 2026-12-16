@@ -8,7 +8,7 @@ from pydocstringformatter._utils.exceptions import (
     PydocstringFormatterError,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 
 def run_docstring_formatter(argv: list[str] | None = None) -> None:
