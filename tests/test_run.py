@@ -173,6 +173,31 @@ def test_optional_formatters_argument(
         asserter.assert_no_change_when_deactivated()
 
 
+@pytest.mark.parametrize("encoding", ["latin-1", "utf-8-sig"])
+def test_write_preserves_source_encoding(tmp_path: Path, encoding: str) -> None:
+    """Keep the source encoding, including any BOM, when writing changes."""
+    path = tmp_path / "example.py"
+    header = "# coding: latin-1\r\n" if encoding == "latin-1" else ""
+    code = header + '"""hello"""\r\nlabel = "café"\r\n'
+    path.write_bytes(code.encode(encoding))
+
+    pydocstringformatter.run_docstring_formatter([str(path), "--write"])
+
+    assert path.read_bytes() == code.replace("hello", "Hello.").encode(encoding)
+
+
+def test_unencodable_change_preserves_file(tmp_path: Path) -> None:
+    """Capitalizing ÿ produces Ÿ, which Latin-1 cannot encode."""
+    path = tmp_path / "example.py"
+    original = '# coding: latin-1\n"""ÿ"""\n'.encode("latin-1")
+    path.write_bytes(original)
+
+    with pytest.raises(UnicodeEncodeError):
+        pydocstringformatter.run_docstring_formatter([str(path), "--write"])
+
+    assert path.read_bytes() == original
+
+
 class TestExitCodes:
     """Tests for the --exit-code option."""
 

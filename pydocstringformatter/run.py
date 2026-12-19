@@ -65,6 +65,7 @@ class _Run:
             # Record type of newlines so we can make sure to use
             # the same later on.
             newlines = file.newlines
+            encoding = file.encoding
 
         formatted_tokens, is_changed = self.format_file_tokens(tokens, filename)
 
@@ -84,11 +85,13 @@ class _Run:
                         "Using variant that occurred first.",
                         file=sys.stderr,
                     )
-                with open(filename, "w", encoding="utf-8", newline=newlines) as file:
-                    file.write(tokenize.untokenize(formatted_tokens))
-                    _utils.print_to_console(
-                        f"Formatted {filename_str} 📖\n", self.config.quiet
-                    )
+                text = tokenize.untokenize(formatted_tokens)
+                text = text.replace("\n", newlines or os.linesep)
+                # Encode before opening the file to avoid truncating it on error.
+                filename.write_bytes(text.encode(encoding))
+                _utils.print_to_console(
+                    f"Formatted {filename_str} 📖\n", self.config.quiet
+                )
             else:
                 sys.stdout.write(
                     _utils.generate_diff(
