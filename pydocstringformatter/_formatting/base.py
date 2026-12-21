@@ -250,6 +250,12 @@ class NumpydocSectionFormatter(StringAndQuotesFormatter, metaclass=abc.ABCMeta):
         section_starts = (
             [0] + [index - 1 for index in section_hyphen_lines] + [len(lines)]
         )
+        if len({lines[index - 1].lstrip() for index in section_hyphen_lines}) != len(
+            section_hyphen_lines
+        ):
+            # Sections are keyed by name, so a repeated section would replace
+            # the earlier one and its text would be lost. Leave it as is.
+            return tokeninfo.string
         sections = OrderedDict(
             [
                 (
