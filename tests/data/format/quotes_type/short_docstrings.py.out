@@ -1,0 +1,6 @@
+def empty():
+    """"""
+
+
+def one_character():
+    """A"""

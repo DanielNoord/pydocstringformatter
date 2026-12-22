@@ -30,7 +30,7 @@ class BeginningQuotesFormatter(StringFormatter):
 
     def treat_string(self, tokeninfo: tokenize.TokenInfo, _: int) -> str:
         new_string = tokeninfo.string
-        if new_string[3] == "\n":
+        if new_string.startswith(('"""\n', "'''\n")):
             if (
                 new_string.count("\n") == 1  # Single line docstring
                 or self.config.summary_quotes_same_line  # Config for multi-line
