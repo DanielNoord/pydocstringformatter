@@ -4,28 +4,31 @@ import subprocess
 import sys
 from pathlib import Path
 
+import git
+
 from pydocstringformatter._testutils.primer.const import DIFF_OUTPUT
 from pydocstringformatter._testutils.primer.packages import PACKAGES, PackageToPrime
 
 
-def fix_diff(output: str, package: PackageToPrime) -> str:
-    """Make the diff more readable and useful."""
-    new_output: list[str] = []
+def run_program(package: PackageToPrime) -> None:
+    """Run the program in write mode over a package."""
+    subprocess.run(
+        [sys.executable, "-m", "pydocstringformatter", "-w"]
+        + package.paths_to_lint
+        + package.arguments,
+        cwd=Path(__file__).parent.parent.parent,
+        stdout=subprocess.DEVNULL,
+        check=True,
+    )
 
-    for index, line in enumerate(output.splitlines()):
-        if line.startswith("--- "):
-            if index:
-                new_output.append("```\n")
 
-            link = line.replace("--- ../.pydocstringformatter_primer_tests/", "")
-            file = "/".join(link.split("/")[2:])
-
-            new_output.append(f"{package.url}/blob/{package.branch}/{file}")
-            new_output.append("```diff")
-
-        new_output.append(line)
-
-    return "\n".join(new_output)
+def create_diff(package: PackageToPrime) -> str:
+    """Create a readable diff between the staged files and the working tree."""
+    output = ""
+    for diff in git.Repo(package.clone_directory).index.diff(None, create_patch=True):
+        output += f"{package.url}/blob/{package.branch}/{diff.b_path}\n"
+        output += f"```diff\n{diff.diff.decode()}```\n\n"
+    return output
 
 
 def run_prepare() -> None:
@@ -46,17 +49,16 @@ def run_step_one() -> None:
     Runs the program in write mode over all packages that need
     to be 'primed'. This should be run when the local repository
     is checked out to upstream/main.
+
+    The result is staged and the original files are restored, so
+    that step two starts with the same files.
     """
     for package in PACKAGES.values():
-        subprocess.run(
-            [sys.executable, "-m", "pydocstringformatter", "-w"]
-            + package.paths_to_lint
-            + package.arguments,
-            cwd=Path(__file__).parent.parent.parent,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        run_program(package)
+
+        repo = git.Repo(package.clone_directory)
+        repo.git.add("--update")
+        repo.git.restore("--worktree", "--source=HEAD", ".")
 
     print("## Step one of primer successful!")
 
@@ -65,27 +67,15 @@ def run_step_two() -> None:
     """Run program over all packages and store the diff.
 
     This reiterates over all packages that need to be 'primed',
-    runs the program in diff mode and stores the output to file.
+    runs the program in write mode and stores the difference
+    from the result of step one to file.
     """
-    output: dict[str, str] = {}
-
-    for name, package in PACKAGES.items():
-        process = subprocess.run(
-            [sys.executable, "-m", "pydocstringformatter"]
-            + package.paths_to_lint
-            + package.arguments,
-            cwd=Path(__file__).parent.parent.parent,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        output[name] = fix_diff(process.stdout, package)
-
     final_output = ""
-    for name, string in output.items():
-        if string.startswith("Nothing to do!"):
-            continue
-        final_output += f"**{name}:**\n\n{string}\n\n"
+    for name, package in PACKAGES.items():
+        run_program(package)
+
+        if diff := create_diff(package):
+            final_output += f"**{name}:**\n\n{diff}"
 
     with open(DIFF_OUTPUT, "w", encoding="utf-8") as file:
         file.write(final_output)
