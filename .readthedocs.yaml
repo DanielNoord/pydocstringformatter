@@ -4,7 +4,10 @@ version: 2
 
 python:
   install:
-    - requirements: docs/requirements-doc.txt
+    - method: uv
+      command: sync
+      groups:
+        - docs
 
 sphinx:
   builder: html

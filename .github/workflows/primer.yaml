@@ -24,8 +24,12 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: true
       - name: Install dependencies
-        run: pip install -U -r requirements.txt
+        run: uv sync --locked --group dev
       - name: Run primer
         shell: bash
         run: |
@@ -39,16 +43,16 @@ jobs:
           git rev-list --format=%s --max-count=1 base_commit
 
           echo "installing changeable version"
-          pip install -e .
+          uv pip install --python ../.venv/bin/python -e .
           cd ..
 
-          python -m pydocstringformatter._testutils.primer.primer --prepare
-          python -m pydocstringformatter._testutils.primer.primer --step-one
+          uv run --no-sync python -m pydocstringformatter._testutils.primer.primer --prepare
+          uv run --no-sync python -m pydocstringformatter._testutils.primer.primer --step-one
 
           cd program_to_test
           git checkout $GITHUB_SHA
           cd ..
-          python -m pydocstringformatter._testutils.primer.primer --step-two
+          uv run --no-sync python -m pydocstringformatter._testutils.primer.primer --step-two
       - name: Save PR number and copy fulldiff.txt
         run: |
           echo ${{ github.event.pull_request.number }} | tee pr_number.txt

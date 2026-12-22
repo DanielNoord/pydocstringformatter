@@ -4,8 +4,14 @@ Development
 Linting and checks
 ------------------
 
-Use ``pip`` to install ``pre-commit`` and then use ``pre-commit install`` to
-install the pre-commit hook for the repository.
+Use ``uv tool install pre-commit`` to install ``pre-commit`` and then use
+``pre-commit install`` to install the pre-commit hook for the repository.
+
+Install the project and its development dependencies with:
+
+.. code-block:: shell
+
+  uv sync --group dev
 
 Creating a new formatter
 ------------------------
@@ -20,8 +26,8 @@ Creating a new formatter
 
 .. code-block:: shell
 
-  cd docs
-  make html
+  uv sync --group docs
+  uv run --group docs make -C docs html
 
 
 Testing
@@ -31,7 +37,7 @@ To run all the tests:
 
 .. code-block:: shell
 
-  pytest
+  uv run --group dev pytest
 
 To create test for a specific formatting option use the ``tests/data/format`` directory.
 For each ``.py`` file create a ``.py.out`` file with the expected output after formatting.
@@ -42,7 +48,7 @@ To only run a specific test from that directory, for example
 
 .. code-block:: shell
 
-  pytest -k multi_line-class_docstring
+  uv run --group dev pytest -k multi_line-class_docstring
 
 
 Primer
