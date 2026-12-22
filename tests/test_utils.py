@@ -102,7 +102,7 @@ class TestDocstringFinder:
         ) as file:
             tokens = list(tokenize.generate_tokens(file.readline))
             for index, tokeninfo in enumerate(tokens):
-                if is_docstring(tokeninfo, tokens[index - 1]):
+                if is_docstring(tokens, index):
                     docstrings.append((tokeninfo.start, tokeninfo.end))
 
         assert docstrings == [
@@ -124,8 +124,21 @@ class TestDocstringFinder:
         """Test that string key-value pairs are not considered a docstring."""
         with open(self.docstring_data / "dictionary.py", encoding="utf-8") as file:
             tokens = list(tokenize.generate_tokens(file.readline))
+            for index in range(len(tokens)):
+                assert not is_docstring(tokens, index)
+
+    def test_strings_in_brackets(self) -> None:
+        """Test that strings inside brackets are not considered a docstring."""
+        docstrings: list[tuple[tuple[int, int], tuple[int, int]]] = []
+        with open(
+            self.docstring_data / "strings_in_brackets.py", encoding="utf-8"
+        ) as file:
+            tokens = list(tokenize.generate_tokens(file.readline))
             for index, tokeninfo in enumerate(tokens):
-                assert not is_docstring(tokeninfo, tokens[index - 1])
+                if is_docstring(tokens, index):
+                    docstrings.append((tokeninfo.start, tokeninfo.end))
+
+        assert docstrings == [((3, 0), (3, 25)), ((12, 0), (12, 27))]
 
     def test_module_docstrings(self) -> None:
         """Test that we find the correct module docstring."""
@@ -135,7 +148,7 @@ class TestDocstringFinder:
         ) as file:
             tokens = list(tokenize.generate_tokens(file.readline))
             for index, tokeninfo in enumerate(tokens):
-                if is_docstring(tokeninfo, tokens[index - 1]):
+                if is_docstring(tokens, index):
                     docstrings.append((tokeninfo.start, tokeninfo.end))
 
         assert docstrings == [((3, 0), (4, 3))]
@@ -148,7 +161,7 @@ class TestDocstringFinder:
         ) as file:
             tokens = list(tokenize.generate_tokens(file.readline))
             for index, tokeninfo in enumerate(tokens):
-                if is_docstring(tokeninfo, tokens[index - 1]):
+                if is_docstring(tokens, index):
                     docstrings.append((tokeninfo.start, tokeninfo.end))
 
         assert docstrings == [((1, 0), (1, 23)), ((7, 4), (7, 20))]
