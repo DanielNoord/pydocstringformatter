@@ -49,7 +49,7 @@ dev = [
     "pytest-cov==7.1.0",
 ]
 coverage = [
-    "coverage[toml]==7.17.5",
+    "coverage[toml]==7.18.0",
 ]
 docs = [
     "furo==2025.12.19",
