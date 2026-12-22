@@ -1,8 +1,0 @@
-# Coverage + local install of package
--e .
--r requirements-coverage.txt
-
-# Requirements for testing and linting
-pytest==9.2.0
-pytest-cov==7.1.0
-gitpython>=3.2.1

@@ -22,10 +22,14 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 
+        with:
+          enable-cache: true
       - name: Install dependencies
-        run: pip install -U -r requirements.txt
+        run: uv sync --locked --group dev
       - name: Run pytest
-        run: pytest -vv --cov
+        run: uv run --no-sync pytest -vv --cov
       - name: Upload coverage artifact
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -52,10 +56,14 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 
+        with:
+          enable-cache: true
       - name: Install dependencies
-        run: pip install -U -r requirements.txt
+        run: uv sync --locked --group dev
       - name: Run pytest
-        run: pytest -vv --cov
+        run: uv run --no-sync pytest -vv --cov
       - name: Upload coverage artifact
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -75,14 +83,18 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 
+        with:
+          enable-cache: true
       - name: Install dependencies
-        run: pip install -U -r requirements-coverage.txt
+        run: uv sync --locked --only-group coverage
       - name: Download all coverage artifacts
         uses: actions/download-artifact@v8.0.2
       - name: Combine Linux coverage results
         run: |
-          coverage combine coverage-linux*/.coverage
-          coverage xml -o coverage-linux.xml
+          uv run --no-sync coverage combine coverage-linux*/.coverage
+          uv run --no-sync coverage xml -o coverage-linux.xml
       - uses: codecov/codecov-action@v7
         with:
           fail_ci_if_error: true
@@ -92,8 +104,8 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Combine Windows coverage results
         run: |
-          coverage combine coverage-windows*/.coverage
-          coverage xml -o coverage-windows.xml
+          uv run --no-sync coverage combine coverage-windows*/.coverage
+          uv run --no-sync coverage xml -o coverage-windows.xml
       - uses: codecov/codecov-action@v7
         with:
           fail_ci_if_error: true

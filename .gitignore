@@ -1,6 +1,7 @@
 .pydocstringformatter_primer_tests/
 pydocstringformatter.egg-info
 dist/
+.venv/
 docs/_build
 
 .coverage

@@ -15,15 +15,11 @@ jobs:
     steps:
       - name: Check out code from GitHub
         uses: actions/checkout@v7.0.1
-      - name: Set up Python 3.x
-        uses: actions/setup-python@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 
         with:
-          python-version: "3.x"
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install build
+          enable-cache: true
       - name: Build package
-        run: python -m build
+        run: uv build
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
