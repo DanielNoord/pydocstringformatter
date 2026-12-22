@@ -64,6 +64,12 @@ PACKAGES = {
         ["."],
         [],
     ),
+    "cpython": PackageToPrime(
+        "https://github.com/python/cpython",
+        "main",
+        ["Lib"],
+        [f"--exclude={PRIMER_DIRECTORY_PATH}/python/cpython/Lib/test/**"],
+    ),
     "ProjectInventarisGezantschappen": PackageToPrime(
         "https://github.com/DanielNoord/ProjectInventarisGezantschappen",
         "main",
