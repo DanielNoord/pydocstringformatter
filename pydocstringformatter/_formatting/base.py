@@ -157,9 +157,9 @@ class SummaryAndDescriptionFormatter(StringAndQuotesFormatter):
         # Prefix is the new-line + indentation for summaries that
         # are not on the same line as the opening quotes
         prefix = ""
-        if summary.startswith("\n"):
-            prefix = "\n" + indent_length * " "
-            summary = summary[1 + indent_length :]
+        if match := re.match(rf"\n[ \t]{{0,{indent_length}}}", summary):
+            prefix = match.group()
+            summary = summary[match.end() :]
         return prefix, summary, description
 
     def treat_string(
@@ -175,8 +175,10 @@ class SummaryAndDescriptionFormatter(StringAndQuotesFormatter):
             quotes_length,
         )
 
+        # A summary on its own line can be indented less than the quotes
+        summary_indent_length = len(prefix) - 1 if prefix else indent_length
         new_summary = self.treat_summary(
-            summary, indent_length, quotes_length, bool(description)
+            summary, summary_indent_length, quotes_length, bool(description)
         )
         docstring = f"{quotes}{prefix}{new_summary}"
 
