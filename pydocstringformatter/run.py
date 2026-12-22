@@ -139,7 +139,7 @@ class _Run:
         for index, tokeninfo in enumerate(tokens):
             new_tokeninfo = tokeninfo
 
-            if _utils.is_docstring(new_tokeninfo, tokens[index - 1]):
+            if _utils.is_docstring(tokens, index):
                 new_tokeninfo, changers = self.apply_formatters(new_tokeninfo)
                 is_changed = is_changed or bool(changers)
 

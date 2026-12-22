@@ -4,21 +4,30 @@ import tokenize
 PREVIOUS_TOKEN_MARKERS = (token.INDENT, token.ENDMARKER, token.NEWLINE)
 
 
-def is_docstring(
-    tokeninfo: tokenize.TokenInfo, previous_token: tokenize.TokenInfo
-) -> bool:
-    """Check if a token represents a docstring."""
-    if (
+def is_docstring(tokens: list[tokenize.TokenInfo], index: int) -> bool:
+    """Check if the token at the given index represents a docstring."""
+    tokeninfo = tokens[index]
+    return (
         tokeninfo.type == token.STRING
-        and (
-            previous_token.type in PREVIOUS_TOKEN_MARKERS
-            or previous_token.type == token.NL
-            and not tokeninfo.start[1]
-        )
         and tokeninfo.line.strip().startswith(("'", '"'))
-    ):
-        return _ends_statement(tokeninfo)
-    return False
+        and _starts_statement(tokens, index)
+        and _ends_statement(tokeninfo)
+    )
+
+
+def _starts_statement(tokens: list[tokenize.TokenInfo], index: int) -> bool:
+    """Check that the string is the first token of its statement.
+
+    Lines inside brackets end with the same token as blank lines and comments.
+    """
+    previous_index = index - 1
+    if not tokens[index].start[1]:
+        while previous_index >= 0 and tokens[previous_index].type in {
+            token.COMMENT,
+            token.NL,
+        }:
+            previous_index -= 1
+    return tokens[previous_index].type in PREVIOUS_TOKEN_MARKERS
 
 
 def _ends_statement(tokeninfo: tokenize.TokenInfo) -> bool:
