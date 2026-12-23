@@ -44,6 +44,17 @@ class SplitSummaryAndDocstringFormatter(SummaryFormatter):
         if _utils.is_rst_title(summary):
             return summary
 
+        # An existing blank line already separates the body. A period
+        # within a short summary can belong to an abbreviation.
+        available = self.config.max_line_length - indent_length - quotes_length
+        if (
+            description_exists
+            and "\n" not in summary
+            and summary.endswith(".")
+            and len(summary) <= available
+        ):
+            return summary
+
         # Try to split on period
         if match := re.search(self.end_of_sentence_period, summary):
             index = match.start()
