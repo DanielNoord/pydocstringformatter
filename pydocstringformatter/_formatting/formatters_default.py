@@ -169,6 +169,12 @@ class FinalPeriodFormatter(SummaryFormatter):
         if _utils.is_rst_title(summary):
             return summary
 
+        # A standalone Sphinx type field is not a prose summary.
+        if not description_exists and re.fullmatch(
+            r"[ \t]*:type:[ \t]+[^\n]+", summary
+        ):
+            return summary
+
         return summary + "."
 
 
