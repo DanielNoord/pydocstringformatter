@@ -151,6 +151,7 @@ class FinalPeriodFormatter(SummaryFormatter):
 
     name = "final-period"
     END_OF_SENTENCE_PUNCTUATION = {".", "?", "!", "‽", ":", ";"}
+    SPHINX_TYPE_FIELD_RE = re.compile(r"[ \t]*:type:[ \t]+[^\n]+")
 
     def treat_summary(
         self,
@@ -170,9 +171,7 @@ class FinalPeriodFormatter(SummaryFormatter):
             return summary
 
         # A standalone Sphinx type field is not a prose summary.
-        if not description_exists and re.fullmatch(
-            r"[ \t]*:type:[ \t]+[^\n]+", summary
-        ):
+        if not description_exists and self.SPHINX_TYPE_FIELD_RE.fullmatch(summary):
             return summary
 
         return summary + "."
