@@ -42,7 +42,10 @@ class ArgumentsManager:
     def register_arguments(self, version: str) -> None:
         """Register all standard arguments on the parser."""
         self.parser.add_argument(
-            "files", nargs="*", type=str, help="The directory or files to format."
+            "files",
+            nargs="*",
+            type=str,
+            help="Python files (.py or .pyi) or directories to format.",
         )
 
         self.parser.add_argument(

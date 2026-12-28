@@ -6,8 +6,8 @@ from pathlib import Path
 
 
 def is_python_file(filename: str) -> bool:
-    """Check if file is a Python file."""
-    return filename.endswith(".py")
+    """Check for Python source and type stub files."""
+    return filename.endswith((".py", ".pyi"))
 
 
 def find_python_files(
