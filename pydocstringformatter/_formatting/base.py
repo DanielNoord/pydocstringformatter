@@ -216,6 +216,24 @@ def _pairwise(iterator: Iterator[_T]) -> Iterator[tuple[_T, _T]]:
     return zip(first, second)
 
 
+def _split_sections(
+    lines: list[str], section_starts: list[int]
+) -> OrderedDict[str, list[str]]:
+    """Split lines into sections keyed by name, merging repeated sections."""
+    sections: OrderedDict[str, list[str]] = OrderedDict()
+    for curr_section_start, next_section_start in _pairwise(iter(section_starts)):
+        if curr_section_start == next_section_start:
+            # No summary before the first section header
+            continue
+        if (section_name := lines[curr_section_start].lstrip()) in sections:
+            # Keep the header of the first section and append the
+            # content after the hyphen line of the repeated one.
+            sections[section_name] += lines[curr_section_start + 2 : next_section_start]
+        else:
+            sections[section_name] = lines[curr_section_start:next_section_start]
+    return sections
+
+
 class NumpydocSectionFormatter(StringAndQuotesFormatter, metaclass=abc.ABCMeta):
     """Base class for formatters working on numpydoc sections."""
 
@@ -250,23 +268,7 @@ class NumpydocSectionFormatter(StringAndQuotesFormatter, metaclass=abc.ABCMeta):
         section_starts = (
             [0] + [index - 1 for index in section_hyphen_lines] + [len(lines)]
         )
-        if len({lines[index - 1].lstrip() for index in section_hyphen_lines}) != len(
-            section_hyphen_lines
-        ):
-            # Sections are keyed by name, so a repeated section would replace
-            # the earlier one and its text would be lost. Leave it as is.
-            return tokeninfo.string
-        sections = OrderedDict(
-            [
-                (
-                    lines[curr_section_start].lstrip(),
-                    lines[curr_section_start:next_section_start],
-                )
-                for curr_section_start, next_section_start in _pairwise(
-                    iter(section_starts)
-                )
-            ]
-        )
+        sections = _split_sections(lines, section_starts)
 
         if not section_hyphen_lines or section_hyphen_lines[0] > 1:
             # The "Summary" section here includes the numpydoc
