@@ -5,13 +5,11 @@ def func(x):
     -----
     First note.
 
+    Second note.
+
     Examples
     --------
     >>> func(1)
-
-    Notes
-    -----
-    Second note.
     """
 
 
@@ -23,8 +21,6 @@ def other(x):
     int
         The value.
 
-    Returns
-    -------
     str
         Another value.
     """
