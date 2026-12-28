@@ -99,14 +99,26 @@ class ArgumentsManager:
             metavar="int",
         )
 
-        self.configuration_group.add_argument(
+        # None preserves the existing layout. Sharing the destination lets
+        # either CLI option override the other one in pyproject.toml.
+        summary_position = self.configuration_group.add_mutually_exclusive_group()
+        summary_position.add_argument(
             "--summary-quotes-same-line",
             action="store_true",
+            default=None,
             help=(
                 "Force the start of a multi-line docstring to be on the "
                 "same line as the opening quotes. Similar to how this is enforced "
                 "for single line docstrings."
             ),
+        )
+
+        summary_position.add_argument(
+            "--summary-quotes-new-line",
+            dest="summary_quotes_same_line",
+            action="store_false",
+            default=None,
+            help="Start multi-line docstring summaries on line two (D213).",
         )
 
         self.configuration_group.add_argument(

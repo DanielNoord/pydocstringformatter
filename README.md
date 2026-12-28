@@ -135,6 +135,23 @@ multi-line docstring
 """
 ```
 
+Use `--summary-quotes-new-line` (D213) to put the summary of a multi-line
+docstring on the line after its opening quotes. For example:
+
+```python
+def load():
+    """
+    Load the data.
+
+    Return the first record.
+    """
+```
+
+Single-line docstrings stay on one line. By default, multi-line summaries
+keep their existing position. Choose either `--summary-quotes-new-line`
+or `--summary-quotes-same-line`. To enable D213 in `pyproject.toml`, set
+`summary-quotes-new-line = true` under `[tool.pydocstringformatter]`.
+
 ## Development
 
 For development and contributing guidelines please see
