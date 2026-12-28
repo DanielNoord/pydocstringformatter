@@ -173,6 +173,23 @@ def test_optional_formatters_argument(
         asserter.assert_no_change_when_deactivated()
 
 
+def test_write_stub_file(tmp_path: Path) -> None:
+    """Format a stub docstring without changing signatures or ellipsis bodies."""
+    path = tmp_path / "api.pyi"
+    code = (
+        "def load(name: str) -> bytes:\n"
+        '    """load data"""\n'
+        "    ...\n"
+        "\n"
+        "def close() -> None: ...\n"
+    )
+    path.write_text(code, encoding="utf-8")
+
+    pydocstringformatter.run_docstring_formatter([str(path), "--write"])
+
+    assert path.read_text(encoding="utf-8") == code.replace("load data", "Load data.")
+
+
 @pytest.mark.parametrize("encoding", ["latin-1", "utf-8-sig"])
 def test_write_preserves_source_encoding(tmp_path: Path, encoding: str) -> None:
     """Keep the source encoding, including any BOM, when writing changes."""

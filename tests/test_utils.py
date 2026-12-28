@@ -22,6 +22,21 @@ class TestPythonFileFinder:
     """Test the python file finder."""
 
     @staticmethod
+    def test_stub_files(tmp_path: Path) -> None:
+        """Discover stubs alongside source files and respect exclusions."""
+        source = tmp_path / "api.py"
+        stub = tmp_path / "api.pyi"
+        nested = tmp_path / "package" / "__init__.pyi"
+        nested.parent.mkdir()
+        for path in (source, stub, nested, tmp_path / "api.pyi.bak"):
+            path.touch()
+
+        directory = [str(tmp_path)]
+        assert find_python_files(directory, []) == [source, stub, nested]
+        assert find_python_files(directory, [], recursive=False) == [source, stub]
+        assert find_python_files(directory, [str(nested)]) == [source, stub]
+
+    @staticmethod
     def test_underscores_files() -> None:
         """Test that we can find files with leading underscores."""
         pathnames = find_python_files([str(UTILS_DATA / "find_underscore_files")], [])

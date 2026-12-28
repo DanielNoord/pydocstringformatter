@@ -25,7 +25,7 @@ Current usage of ``pydocstringformatter``:
                                 [files ...]
 
     positional arguments:
-      files                 The directory or files to format.
+      files                 Python files (.py or .pyi) or directories to format.
 
     options:
       -h, --help            show this help message and exit
