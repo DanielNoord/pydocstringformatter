@@ -13,6 +13,8 @@ from pydocstringformatter import __version__, _formatting, _utils
 from pydocstringformatter._configuration.arguments_manager import ArgumentsManager
 from pydocstringformatter._utils.exceptions import UnstableResultError
 
+LEADING_DOCTEST_RE = re.compile(r"""(?:'{3}|"{3}|'|")\s*>>> """)
+
 
 class _Run:
     """Main class that represent a run of the program."""
@@ -197,7 +199,7 @@ class _Run:
         changers: set[str] = set()
         # A leading doctest has no prose summary. Adding punctuation or
         # wrapping its first line can change the code or expected output.
-        if re.match(r"""(?:'{3}|"{3}|'|")\s*>>> """, token.string):
+        if LEADING_DOCTEST_RE.match(token.string):
             return token, changers
 
         for formatter_name, formatter in self.enabled_formatters.items():
