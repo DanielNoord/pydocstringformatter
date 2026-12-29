@@ -48,8 +48,7 @@ Current usage of ``pydocstringformatter``:
                             same line as the opening quotes. Similar to how this
                             is enforced for single line docstrings.
       --summary-quotes-new-line
-                            Start multi-line docstring summaries on line two
-                            (D213).
+                            Start multi-line docstring summaries on line two.
       --max-line-length int
                             Maximum line length of docstrings.
       --style {pep257,numpydoc} [{pep257,numpydoc} ...]

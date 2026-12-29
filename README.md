@@ -135,7 +135,7 @@ multi-line docstring
 """
 ```
 
-Use `--summary-quotes-new-line` (D213) to put the summary of a multi-line docstring on
+Use `--summary-quotes-new-line` to put the summary of a multi-line docstring on
 the line after its opening quotes. For example:
 
 ```python
@@ -149,7 +149,7 @@ def load():
 
 Single-line docstrings stay on one line. By default, multi-line summaries keep their
 existing position. Choose either `--summary-quotes-new-line` or
-`--summary-quotes-same-line`. To enable D213 in `pyproject.toml`, set
+`--summary-quotes-same-line`. To enable this layout in `pyproject.toml`, set
 `summary-quotes-new-line = true` under `[tool.pydocstringformatter]`.
 
 ## Development

@@ -118,7 +118,7 @@ class ArgumentsManager:
             dest="summary_quotes_same_line",
             action="store_false",
             default=None,
-            help="Start multi-line docstring summaries on line two (D213).",
+            help="Start multi-line docstring summaries on line two.",
         )
 
         self.configuration_group.add_argument(
