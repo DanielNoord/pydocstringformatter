@@ -176,13 +176,13 @@ def test_optional_formatters_argument(
 def test_write_stub_file(tmp_path: Path) -> None:
     """Format a stub docstring without changing signatures or ellipsis bodies."""
     path = tmp_path / "api.pyi"
-    code = (
-        "def load(name: str) -> bytes:\n"
-        '    """load data"""\n'
-        "    ...\n"
-        "\n"
-        "def close() -> None: ...\n"
-    )
+    code = '''\
+def load(name: str) -> bytes:
+    """load data"""
+    ...
+
+def close() -> None: ...
+'''
     path.write_text(code, encoding="utf-8")
 
     pydocstringformatter.run_docstring_formatter([str(path), "--write"])
