@@ -36,8 +36,10 @@ class BeginningQuotesFormatter(StringFormatter):
                 or self.config.summary_quotes_same_line  # Config for multi-line
                 or self.potential_single_line.match(new_string)  # Potential single line
             ):
-                new_string = re.sub(r"\n *", "", new_string, count=1)
-        elif (
+                return re.sub(r"\n *", "", new_string, count=1)
+            return new_string
+
+        if (
             self.config.summary_quotes_same_line is False
             and new_string.startswith(('"""', "'''"))
             and "\n" in new_string[3:-3].strip()
