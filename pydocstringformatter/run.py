@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 import tokenize
 from pathlib import Path
@@ -194,6 +195,11 @@ class _Run:
             of formatters that changed the token.
         """
         changers: set[str] = set()
+        # A leading doctest has no prose summary. Adding punctuation or
+        # wrapping its first line can change the code or expected output.
+        if re.match(r"""(?:'{3}|"{3}|'|")\s*>>> """, token.string):
+            return token, changers
+
         for formatter_name, formatter in self.enabled_formatters.items():
             if (new_token := formatter.treat_token(token)) != token:
                 changers.add(formatter_name)
