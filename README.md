@@ -135,8 +135,8 @@ multi-line docstring
 """
 ```
 
-Use `--summary-quotes-new-line` to put the summary of a multi-line docstring on
-the line after its opening quotes. For example:
+Use `--summary-quotes-new-line` to put the summary of a multi-line docstring on the line
+after its opening quotes. For example:
 
 ```python
 def load():
