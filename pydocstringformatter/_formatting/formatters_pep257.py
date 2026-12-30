@@ -68,7 +68,7 @@ class SplitSummaryAndDocstringFormatter(SummaryFormatter):
                     new_summary = (
                         summary[: index + 1]
                         + f"\n\n{' ' * indent_length}"
-                        + summary[index + 2 :]
+                        + re.sub(r"^ +(?=\S)", "", summary[index + 2 :])
                     )
 
                 # Handle summaries that end with a period and a direct new line
