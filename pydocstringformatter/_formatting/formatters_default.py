@@ -99,18 +99,23 @@ class LineWrapperFormatter(SummaryFormatter):
                 initial_indent=" " * (indent_length + quotes_length),
                 subsequent_indent=" " * indent_length,
                 replace_whitespace=True,
+                break_long_words=False,
             )
         )[indent_length + quotes_length :]
 
         if len(summary_lines) > 1:
             for line in summary_lines[1:]:
+                text = line.lstrip()
                 new_summary += "\n"
                 new_summary += "\n".join(
                     textwrap.wrap(
-                        line,
+                        text,
                         width=line_length,
+                        # Keep the indentation if the first word is too long
+                        initial_indent=line[: len(line) - len(text)],
                         subsequent_indent=" " * indent_length,
                         replace_whitespace=True,
+                        break_long_words=False,
                     )
                 )
 
