@@ -1,0 +1,3 @@
+--linewrap-full-docstring
+--max-summary-lines=5
+--no-final-period
