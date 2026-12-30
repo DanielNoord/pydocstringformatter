@@ -56,15 +56,19 @@ class NumpydocNameColonTypeFormatter(NumpydocSectionFormatter):
         "See Also",
     )
 
-    inline_markup_regex = re.compile(
+    markup_regex = re.compile(
         # A role, like :func:`name` or :py:meth:`~module.Class.method`
         r"(?::[\w.+-]+)+:`[^`]*`"
         # or an inline literal, like ``key: value``
         r"|``.*?``"
         # or interpreted text or a hyperlink, like `int <https://...>`_
         r"|`[^`]*`_{0,2}"
+        # or the start of a URL, like https://
+        r"|\w+://"
+        # or a directive or another explicit markup block, like .. note:: Text
+        r"|^\s*\.\. .*"
     )
-    """Pattern to match inline markup, whose colons are not separators."""
+    """Pattern to match markup, whose colons are not separators."""
 
     def treat_sections(
         self, sections: OrderedDict[str, list[str]]
@@ -75,7 +79,7 @@ class NumpydocNameColonTypeFormatter(NumpydocSectionFormatter):
                 # Any section that gets here has a line of hyphens
                 initial_indent = section_lines[1].index("-")
                 for index, line in enumerate(section_lines):
-                    masked_line = self.inline_markup_regex.sub(
+                    masked_line = self.markup_regex.sub(
                         lambda match: " " * len(match[0]), line
                     )
                     if (
@@ -89,7 +93,7 @@ class NumpydocNameColonTypeFormatter(NumpydocSectionFormatter):
                         # and there is a colon to separate the name
                         # from the type (functions returning only one
                         # thing don't put a name in their "Returns"
-                        # section) outside of inline markup
+                        # section) outside of markup
                         and (colon := masked_line.find(":")) != -1
                         # and there is a name before the colon
                         and line[:colon].strip()
