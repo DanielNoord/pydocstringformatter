@@ -1,0 +1,2 @@
+def func():
+    'Summary. Body.'

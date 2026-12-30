@@ -1,5 +1,7 @@
+import ast
 import token
 import tokenize
+import warnings
 
 PREVIOUS_TOKEN_MARKERS = (token.INDENT, token.ENDMARKER, token.NEWLINE)
 
@@ -13,6 +15,18 @@ def is_docstring(tokens: list[tokenize.TokenInfo], index: int) -> bool:
         and _starts_statement(tokens, index)
         and _ends_statement(tokeninfo)
     )
+
+
+def is_valid_string(string: str) -> bool:
+    """Check if the source code of a string is valid Python."""
+    with warnings.catch_warnings():
+        # Invalid escape sequences were already in the original docstring
+        warnings.simplefilter("ignore")
+        try:
+            ast.literal_eval(string)
+        except (SyntaxError, ValueError):
+            return False
+    return True
 
 
 def _starts_statement(tokens: list[tokenize.TokenInfo], index: int) -> bool:

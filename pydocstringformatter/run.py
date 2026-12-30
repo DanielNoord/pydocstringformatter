@@ -144,7 +144,7 @@ class _Run:
 
             if _utils.is_docstring(tokens, index):
                 new_tokeninfo, changers = self.apply_formatters(new_tokeninfo)
-                is_changed = is_changed or bool(changers)
+                docstring_changed = bool(changers)
 
                 # Run formatters again (3rd time) to check if the result is stable
                 _, changers = self._apply_formatters_once(
@@ -162,6 +162,13 @@ class _Run:
                     )
 
                     raise UnstableResultError(template)
+
+                if docstring_changed:
+                    if _utils.is_valid_string(new_tokeninfo.string):
+                        is_changed = True
+                    else:
+                        # The new layout doesn't work with these quotes
+                        new_tokeninfo = tokeninfo
 
             formatted_tokens.append(new_tokeninfo)
 

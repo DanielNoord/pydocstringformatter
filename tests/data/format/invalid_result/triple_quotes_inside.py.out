@@ -1,0 +1,6 @@
+def func():
+    'Summary. Example: """code""".'
+
+
+def other():
+    """Summary."""
