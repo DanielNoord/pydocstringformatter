@@ -186,6 +186,27 @@ class TestExcludeOption:
         assert not output.err
 
     @staticmethod
+    @pytest.mark.parametrize("absolute_exclude", [True, False])
+    @pytest.mark.parametrize("absolute_name", [True, False])
+    def test_exclude_different_path_style(
+        capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch,
+        absolute_exclude: bool,
+        absolute_name: bool,
+    ) -> None:
+        """Test that the pattern doesn't need to be written like the file name."""
+        directory = CONFIG_DATA / "exclude_non_match"
+        monkeypatch.chdir(directory)
+        exclude = str(directory) if absolute_exclude else "."
+        name = str(directory / "test_package") if absolute_name else "test_package"
+        pydocstringformatter.run_docstring_formatter(
+            [name, "--exclude", f"{exclude}/test_package/*.py"]
+        )
+        output = capsys.readouterr()
+        assert output.out == "Nothing to do! All docstrings in 0 files are correct 🎉\n"
+        assert not output.err
+
+    @staticmethod
     def test_exclude_csv_string(
         capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
     ) -> None:

@@ -18,7 +18,10 @@ def find_python_files(
 
     to_exclude: set[str] = set()
     for exclude_glob in exclude:
-        to_exclude.update(set(glob.iglob(exclude_glob, recursive=recursive)))
+        to_exclude.update(
+            os.path.abspath(path)
+            for path in glob.iglob(exclude_glob, recursive=recursive)
+        )
 
     for name in filenames:
         if os.path.isdir(name):
@@ -28,7 +31,7 @@ def find_python_files(
                         Path(os.path.abspath(root)) / child
                         for child in children
                         if is_python_file(child)
-                        and str(Path(root) / child) not in to_exclude
+                        and os.path.abspath(os.path.join(root, child)) not in to_exclude
                     ]
             else:
                 pathnames += [
