@@ -263,7 +263,11 @@ class NumpydocSectionFormatter(StringAndQuotesFormatter, metaclass=abc.ABCMeta):
         section_hyphen_lines = [
             index
             for index, line in enumerate(lines)
-            if "-" in line and all(char in " \t-" for char in line)
+            if "-" in line
+            and all(char in " \t-" for char in line)
+            # Without a section name above it, a line of hyphens starts no section
+            and index
+            and lines[index - 1].strip(" \t-")
         ]
         section_starts = (
             [0] + [index - 1 for index in section_hyphen_lines] + [len(lines)]
