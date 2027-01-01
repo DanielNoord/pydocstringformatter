@@ -59,6 +59,8 @@ class _Run:
     def format_file(self, filename: Path) -> bool:
         """Format a file."""
         with tokenize.open(filename) as file:
+            source = file.read()
+            file.seek(0)
             try:
                 tokens = list(tokenize.generate_tokens(file.readline))
             except tokenize.TokenError as exc:
@@ -73,6 +75,7 @@ class _Run:
         formatted_tokens, is_changed = self.format_file_tokens(tokens, filename)
 
         if is_changed:
+            text = _utils.replace_tokens(source, tokens, formatted_tokens)
             try:
                 filename_str = os.path.relpath(filename)
             except ValueError:
@@ -88,7 +91,6 @@ class _Run:
                         "Using variant that occurred first.",
                         file=sys.stderr,
                     )
-                text = tokenize.untokenize(formatted_tokens)
                 text = text.replace("\n", newlines or os.linesep)
                 # Encode before opening the file to avoid truncating it on error.
                 filename.write_bytes(text.encode(encoding))
@@ -96,13 +98,7 @@ class _Run:
                     f"Formatted {filename_str} 📖\n", self.config.quiet
                 )
             else:
-                sys.stdout.write(
-                    _utils.generate_diff(
-                        tokenize.untokenize(tokens),
-                        tokenize.untokenize(formatted_tokens),
-                        filename_str,
-                    )
-                )
+                sys.stdout.write(_utils.generate_diff(source, text, filename_str))
 
         return is_changed
 
