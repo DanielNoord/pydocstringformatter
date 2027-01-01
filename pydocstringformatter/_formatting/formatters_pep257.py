@@ -19,7 +19,7 @@ class SplitSummaryAndDocstringFormatter(SummaryFormatter):
 
     end_of_sentence_period = re.compile(
         r"""
-        (?<!e.g|i.e|etc)                        # Not preceded by 'e.g', 'i.e', 'etc'
+        (?<!e\.g|i\.e|etc)                  # Not preceded by 'e.g', 'i.e', 'etc'
         \.                                  # A dot
         (?!\w)                              # Not followed by a letter
         """,
