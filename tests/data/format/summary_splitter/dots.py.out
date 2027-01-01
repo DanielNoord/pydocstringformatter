@@ -21,3 +21,17 @@ def func():
 
     is harder right ?
     """
+
+
+def read_file():
+    """Read a file.
+
+    Return its contents.
+    """
+
+
+def build_egg():
+    """Build an egg.
+
+    Save it in the output directory.
+    """
