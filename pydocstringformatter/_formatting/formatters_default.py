@@ -28,7 +28,7 @@ class BeginningQuotesFormatter(StringFormatter):
     )
     """Regex pattern to match against a potential single line docstring."""
 
-    def treat_string(self, tokeninfo: tokenize.TokenInfo, _: int) -> str:
+    def treat_string(self, tokeninfo: tokenize.TokenInfo, indent_length: int) -> str:
         new_string = tokeninfo.string
         if new_string.startswith(('"""\n', "'''\n")):
             if (
@@ -36,7 +36,16 @@ class BeginningQuotesFormatter(StringFormatter):
                 or self.config.summary_quotes_same_line  # Config for multi-line
                 or self.potential_single_line.match(new_string)  # Potential single line
             ):
-                new_string = re.sub(r"\n *", "", new_string, count=1)
+                return re.sub(r"\n *", "", new_string, count=1)
+            return new_string
+
+        if (
+            self.config.summary_quotes_same_line is False
+            and new_string.startswith(('"""', "'''"))
+            and "\n" in new_string[3:-3].strip()
+        ):
+            # A closing quote on its own line doesn't make the content multi-line.
+            new_string = new_string[:3] + "\n" + " " * indent_length + new_string[3:]
         return new_string
 
 

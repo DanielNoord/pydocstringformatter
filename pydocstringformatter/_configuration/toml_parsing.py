@@ -54,7 +54,7 @@ def parse_toml_option(  # pylint: disable=too-many-branches
 
         return [f"--{'no-' if not value else ''}{opt}"]
 
-    if isinstance(action, argparse._StoreTrueAction):
+    if isinstance(action, (argparse._StoreTrueAction, argparse._StoreFalseAction)):
         if value is True:
             return [action.option_strings[0]]
         return []

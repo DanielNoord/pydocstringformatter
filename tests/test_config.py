@@ -220,6 +220,37 @@ class TestExcludeOption:
         assert not output.err
 
 
+def test_summary_new_line(test_file: str) -> None:
+    """Moving the summary to line two should be stable across invocations."""
+    args = [test_file, "--write", "--summary-quotes-new-line"]
+    expected = '"""\nA multi-line.\n\ndocstring.\n"""'
+    for _ in range(2):
+        pydocstringformatter.run_docstring_formatter(args)
+        assert Path(test_file).read_text(encoding="utf-8") == expected
+
+
+def test_summary_position_conflict(test_file: str) -> None:
+    """Reject incompatible positions on the same command line."""
+    with pytest.raises(SystemExit) as excinfo:
+        _Run([test_file, "--summary-quotes-same-line", "--summary-quotes-new-line"])
+    assert excinfo.value.code == 2
+
+
+def test_summary_position_in_toml(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, test_file: str
+) -> None:
+    """A CLI position overrides the one in the project configuration."""
+    monkeypatch.chdir(tmp_path)
+    Path("pyproject.toml").write_text(
+        "[tool.pydocstringformatter]\nsummary-quotes-new-line = true\n",
+        encoding="utf-8",
+    )
+    _Run([test_file, "--write"])
+    assert Path(test_file).read_text(encoding="utf-8").startswith('"""\nA multi-line.')
+    _Run([test_file, "--write", "--summary-quotes-same-line"])
+    assert Path(test_file).read_text(encoding="utf-8").startswith('"""A multi-line.')
+
+
 class TestStyleOption:
     """Tests for the --style option."""
 

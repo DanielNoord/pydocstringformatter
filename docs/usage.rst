@@ -7,8 +7,8 @@ Current usage of ``pydocstringformatter``:
 
     usage: pydocstringformatter [-h] [-w] [--quiet] [-v] [--exclude EXCLUDE]
                                 [--exit-code] [--max-summary-lines int]
-                                [--summary-quotes-same-line]
-                                [--max-line-length int]
+                                [--summary-quotes-same-line |
+                                --summary-quotes-new-line] [--max-line-length int]
                                 [--style {pep257,numpydoc} [{pep257,numpydoc} ...]]
                                 [--strip-whitespaces | --no-strip-whitespaces]
                                 [--split-summary-body | --no-split-summary-body]
@@ -47,6 +47,8 @@ Current usage of ``pydocstringformatter``:
                             Force the start of a multi-line docstring to be on the
                             same line as the opening quotes. Similar to how this
                             is enforced for single line docstrings.
+      --summary-quotes-new-line
+                            Start multi-line docstring summaries on line two.
       --max-line-length int
                             Maximum line length of docstrings.
       --style {pep257,numpydoc} [{pep257,numpydoc} ...]
